@@ -10,7 +10,25 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npm install
    ```
 
-2. Start the app
+2. Configure the NotaGo API URL in `.env.local`:
+
+   ```bash
+   EXPO_PUBLIC_API_URL=http://10.246.45.77:3000
+   ```
+
+   Use the API server's LAN IP when testing on a physical device. On an Android
+   emulator, use `http://10.0.2.2:3000`; on iOS Simulator or web, use
+   `http://localhost:3000`.
+
+   The API server must be running and configured with `MEUDANFE_API_KEY`.
+   Keep this key on the server; do not add it to an `EXPO_PUBLIC_` variable.
+   The app sends `PUT /notas/:chave` to the NotaGo API and requests the PDF
+   from `GET /notas/:chave/pdf` only when it is not already cached on the device.
+
+   After a successful search, tap **Visualizar NF** to open the DANFE with the
+   device's PDF viewer. The app keeps the downloaded PDF in its temporary cache.
+
+3. Start the app
 
    ```bash
    npx expo start

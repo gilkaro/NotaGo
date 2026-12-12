@@ -1,63 +1,62 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Poppins_400Regular, Poppins_600SemiBold, useFonts } from '@expo-google-fonts/poppins';
+import { useRouter } from 'expo-router';
+import { Eye, LockKeyhole, Mail } from 'lucide-react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Button } from '../components/button';
+import { Input } from '../components/input';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+export default function Login() {
+  const router = useRouter();
+  const [fontsLoaded] = useFonts({
+    Poppins_400Regular,
+    Poppins_600SemiBold,
+  });
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
+  if (!fontsLoaded) {
     return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
+      <View style={styles.container}>
+        <Text style={styles.loadingText}>Carregando...</Text>
+      </View>
     );
   }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <View style={styles.container}>
+      <View>
+        <Image source={require('../../assets/images/icon.jpeg')} style={styles.logo} />
+      </View>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <View style={styles.login}>
+        <Text style={styles.title}>Entre com sua conta</Text>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <View style={styles.inputContainer}>
+          <Mail size={24} color="#5716d9" />
+          <Input placeholder="Email" style={styles.input} />
+        </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        <View style={styles.inputContainer}>
+          <LockKeyhole size={24} color="#5716D9" />
+          <Input placeholder="Senha" secureTextEntry style={styles.input} />
+          <Eye size={24} color="#878788" />
+        </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <Button label="Entrar" onPress={() => router.replace('/tabs/home')} />
+
+        <View style={styles.registerRow}>
+          <Text style={styles.registerText}>Não tem uma conta?</Text>
+          <TouchableOpacity onPress={() => {}} activeOpacity={0.7}>
+            <Text style={styles.registerLink}>Cadastre-se</Text>
+          </TouchableOpacity>
+        </View>
+
+        <TouchableOpacity style={styles.googleButton} onPress={() => {}} activeOpacity={0.8}>
+          <View style={styles.googleIconContainer}>
+            <Text style={styles.googleIcon}>G</Text>
+          </View>
+          <Text style={styles.googleButtonText}>Entrar com Google</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
   );
 }
 
@@ -65,34 +64,111 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    backgroundColor: '#fff',
   },
-  heroSection: {
+
+  login: {
+    width: '90%',
+    padding: 20,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    height: 50,
+    marginBottom: 15,
+    gap: 10,
+  },
+
+  input: {
+    flex: 1,
+    height: '100%',
+  },
+
+  title: {
+    fontSize: 16,
+    fontFamily: 'Poppins_600SemiBold',
+    marginBottom: 20,
+    alignSelf: 'center',
+  },
+
+  registerRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 12,
+    marginBottom: 14,
+    gap: 4,
+  },
+
+  registerText: {
+    fontSize: 14,
+    fontFamily: 'Poppins_400Regular',
+    color: '#333',
+  },
+
+  registerLink: {
+    fontSize: 14,
+    fontFamily: 'Poppins_600SemiBold',
+    color: '#5716d9',
+  },
+
+  googleButton: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    height: 48,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#d9d9d9',
+    backgroundColor: '#fff',
+    gap: 10,
   },
-  title: {
-    textAlign: 'center',
+
+  googleIconContainer: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#4285F4',
   },
-  code: {
-    textTransform: 'uppercase',
+
+  googleIcon: {
+    fontSize: 14,
+    fontFamily: 'Poppins_600SemiBold',
+    color: '#EA4335',
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+
+  googleButtonText: {
+    fontSize: 15,
+    fontFamily: 'Poppins_600SemiBold',
+    color: '#1f1f1f',
+  },
+
+  loadingText: {
+    fontSize: 16,
+    fontFamily: 'Poppins_600SemiBold',
+  },
+
+  logo: {
+    width: 100,
+    height: 100,
+    marginBottom: 20,
+    borderRadius: 25,
   },
 });

@@ -1,23 +1,28 @@
 import { Image } from 'expo-image';
+import * as Linking from 'expo-linking';
 import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ExternalLink } from '@/components/external-link';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-export default function TabTwoScreen() {
+async function openExternalLink(url: string) {
+  try {
+    await Linking.openURL(url);
+  } catch (error) {
+    console.error(`Unable to open external URL: ${url}`, error);
+  }
+}
+
+export default function ExploreScreen() {
   const safeAreaInsets = useSafeAreaInsets();
+  const theme = useTheme();
   const insets = {
     ...safeAreaInsets,
     bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
   };
-  const theme = useTheme();
 
   const contentPlatformStyle = Platform.select({
     android: {
@@ -37,90 +42,86 @@ export default function TabTwoScreen() {
       style={[styles.scrollView, { backgroundColor: theme.background }]}
       contentInset={insets}
       contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
+      <View style={styles.container}>
+        <View style={styles.titleContainer}>
+          <Text style={[styles.title, { color: theme.text }]}>Explore</Text>
+          <Text style={[styles.centerText, { color: theme.textSecondary }]}>
             This starter app includes example{'\n'}code to help you get started.
-          </ThemedText>
+          </Text>
 
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
-                />
-              </ThemedView>
-            </Pressable>
-          </ExternalLink>
-        </ThemedView>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => openExternalLink('https://docs.expo.dev')}
+            style={({ pressed }) => [styles.linkButton, pressed && styles.pressed]}>
+            <Text style={[styles.linkText, { color: theme.text }]}>Expo documentation</Text>
+            <SymbolView
+              tintColor={theme.text}
+              name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
+              size={12}
+            />
+          </Pressable>
+        </View>
 
-        <ThemedView style={styles.sectionsWrapper}>
+        <View style={styles.sectionsWrapper}>
           <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
+            <Text style={[styles.bodyText, { color: theme.text }]}>
+              This app has two screens: src/app/index.tsx and src/app/explore.tsx.
+            </Text>
+            <Text style={[styles.bodyText, { color: theme.text }]}>
+              The layout in src/app/_layout.tsx configures the app navigation.
+            </Text>
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => openExternalLink('https://docs.expo.dev/router/introduction')}>
+              <Text style={[styles.linkText, { color: theme.text }]}>Learn more</Text>
+            </Pressable>
           </Collapsible>
 
           <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
-              </ThemedText>
-              <Image
-                source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
-              />
-            </ThemedView>
+            <Text style={[styles.bodyText, { color: theme.text }]}>
+              This app supports Android, iOS, and web. Press “w” in the development server
+              terminal to open the web version.
+            </Text>
+            <Image
+              source={require('@/assets/images/tutorial-web.png')}
+              style={styles.imageTutorial}
+            />
           </Collapsible>
 
           <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
+            <Text style={[styles.bodyText, { color: theme.text }]}>
+              For static images, use the @2x and @3x suffixes to provide assets for different
               screen densities.
-            </ThemedText>
+            </Text>
             <Image source={require('@/assets/images/react-logo.png')} style={styles.imageReact} />
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => openExternalLink('https://reactnative.dev/docs/images')}>
+              <Text style={[styles.linkText, { color: theme.text }]}>Learn more</Text>
+            </Pressable>
           </Collapsible>
 
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
+          <Collapsible title="Light and dark mode">
+            <Text style={[styles.bodyText, { color: theme.text }]}>
+              The useColorScheme() hook lets you adapt your interface to the user&apos;s current
+              color scheme.
+            </Text>
+            <Pressable
+              accessibilityRole="link"
+              onPress={() =>
+                openExternalLink('https://docs.expo.dev/develop/user-interface/color-themes/')
+              }>
+              <Text style={[styles.linkText, { color: theme.text }]}>Learn more</Text>
+            </Pressable>
           </Collapsible>
 
           <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
+            <Text style={[styles.bodyText, { color: theme.text }]}>
+              The collapsible sections use react-native-reanimated to animate when opened.
+            </Text>
           </Collapsible>
-        </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
+        </View>
+      </View>
     </ScrollView>
   );
 }
@@ -143,8 +144,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.six,
   },
+  title: {
+    fontSize: 20,
+    fontWeight: '600',
+  },
   centerText: {
     textAlign: 'center',
+  },
+  bodyText: {
+    marginBottom: Spacing.two,
   },
   pressed: {
     opacity: 0.7,
@@ -158,13 +166,13 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
     alignItems: 'center',
   },
+  linkText: {
+    textDecorationLine: 'underline',
+  },
   sectionsWrapper: {
     gap: Spacing.five,
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.three,
-  },
-  collapsibleContent: {
-    alignItems: 'center',
   },
   imageTutorial: {
     width: '100%',
