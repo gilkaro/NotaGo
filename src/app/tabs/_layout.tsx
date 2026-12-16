@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { House, NotebookPen, Search, Settings } from 'lucide-react-native';
+import { House } from 'lucide-react-native';
 
 export default function RootLayout() {
   return (
@@ -24,7 +24,7 @@ export default function RootLayout() {
           tabBarIcon: ({ color }) => <House color={color} size={24} />,
         }}
       />
-      <Tabs.Screen
+      {/* <Tabs.Screen
         name="search"
         options={{
           title: 'Pesquisar',
@@ -44,7 +44,7 @@ export default function RootLayout() {
           title: 'Configurações',
           tabBarIcon: ({ color }) => <Settings color={color} size={24} />,
         }}
-      />
+      /> */}
     </Tabs>
   );
 }

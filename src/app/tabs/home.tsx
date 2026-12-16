@@ -1,7 +1,12 @@
+import {
+  MaterialCommunityIcons
+} from "@expo/vector-icons";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Button } from "../../components/button";
 import { Input } from "../../components/input";
+
 import {
   buscarDanfeEmCache,
   consultarNota,
@@ -10,8 +15,15 @@ import {
   type ResultadoConsultaNota,
 } from "../../services/notas";
 
+
+
+
+
 function Home() {
-  const [chave, setChave] = useState("");
+  const router = useRouter();
+  const { codigoBarras } = useLocalSearchParams();
+
+  const [chave, setChave] = useState(typeof codigoBarras === "string" ? codigoBarras : "");
   const [carregando, setCarregando] = useState(false);
   const [baixandoPdf, setBaixandoPdf] = useState(false);
   const [erro, setErro] = useState("");
@@ -21,6 +33,9 @@ function Home() {
     const chaveLimpa = chave.trim();
     setResultado(null);
     setErro("");
+
+
+    
 
     if (!/^\d{44}$/.test(chaveLimpa)) {
       setErro("Informe uma chave de acesso com exatamente 44 números.");
@@ -120,22 +135,60 @@ function Home() {
         <View style={styles.searchCard}>
           <Text style={styles.cardTitle}>Consulte seu documento</Text>
           <Text style={styles.subtitle}>Informe a chave de acesso da NF-e ou CT-e.</Text>
+          <View style={styles.inputContainer}>
           <Input
             placeholder="Chave de acesso da NF-e ou CT-e"
             style={styles.input}
             value={chave}
-            onChangeText={setChave}
+            onChangeText={(texto) => {
+            setChave(texto);
+            setResultado(null);
+            setChaveResultado("");
+            setErro("");
+
+            }}
             keyboardType="numeric"
             maxLength={44}
             returnKeyType="search"
             onSubmitEditing={() => void buscarNota()}
             accessibilityLabel="Chave de acesso da nota fiscal"
           />
-          <Button
-            label={carregando ? "Buscando..." : "Buscar"}
-            onPress={() => void buscarNota()}
-            disabled={carregando || baixandoPdf}
-          />
+              
+
+                <TouchableOpacity
+            onPress={() => router.push("/scanner")}
+            accessibilityLabel="Abrir scanner de código de barras"
+          >
+            <MaterialCommunityIcons
+              name="barcode-scan"
+              size={22}
+              color="#1C1C1C"
+            />
+            </TouchableOpacity>
+
+          </View>
+
+         
+            
+         <Button
+  label={
+    carregando
+      ? "Buscando..."
+      : baixandoPdf
+        ? "Preparando PDF..."
+        : resultado
+          ? "Visualizar NF"
+          : "Buscar"
+  }
+  onPress={() => {
+    if (resultado) {
+      void visualizarNota();
+    } else {
+      void buscarNota();
+    }
+  }}
+  disabled={carregando || baixandoPdf}
+/>
           {erro ? (
             <Text style={styles.error} accessibilityRole="alert">
               {erro}
@@ -144,9 +197,10 @@ function Home() {
           {resultado ? (
             <View style={styles.result}>
               <Text style={styles.resultTitle}>
-                Nota disponível (HTTP {resultado.status})
+                Nota disponível 
               </Text>
-              {resultado.documento ? (
+
+              {/* {resultado.documento ? (
                 <Text style={styles.resultBody}>
                   DANFE disponível para visualização.
                 </Text>
@@ -154,14 +208,8 @@ function Home() {
                 <Text style={styles.resultBody} selectable>
                   {resultado.dados}
                 </Text>
-              ) : null}
-              <View style={styles.pdfButton}>
-                <Button
-                  label={baixandoPdf ? "Preparando PDF..." : "Visualizar NF"}
-                  onPress={() => void visualizarNota()}
-                  disabled={baixandoPdf || carregando}
-                />
-              </View>
+              ) : null} */}
+            
             </View>
           ) : null}
         </View>
@@ -219,13 +267,10 @@ const styles = StyleSheet.create({
     color: "#756B86",
   },
   input: {
-    borderColor: "#111111",
     color: "#2D1B4E",
-    borderWidth: 1,
-    borderRadius: 8,
     paddingHorizontal: 12,
     height: 44,
-    marginBottom: 12,
+    width: "100%",
   },
   error: {
     marginTop: 12,
@@ -243,6 +288,7 @@ const styles = StyleSheet.create({
     color: "#2D1B4E",
     fontSize: 14,
     fontFamily: "Poppins_600SemiBold",
+    alignSelf: "center",
   },
   resultBody: {
     marginTop: 6,
@@ -252,6 +298,18 @@ const styles = StyleSheet.create({
   },
   pdfButton: {
     marginTop: 12,
+  },
+
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    paddingRight: 35,
+    height: 50,
+    marginBottom: 15,
+    gap: 5,
   },
 });
 
